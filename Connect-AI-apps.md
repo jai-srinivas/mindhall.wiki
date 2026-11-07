@@ -1,13 +1,53 @@
-<head></head><h1 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Connect ChatGPT, Claude and other AI apps</h1><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">This guide sets up the Mindhall server on your own machine so ChatGPT, Claude, Claude Code and other MCP apps share the same mind as your Hermes agents. It also gives you the tables page for reading and editing your mind in a browser.</p><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">It is written for an Ubuntu server (such as AWS EC2) where Hermes already runs. Allow about 20 minutes.</p><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><strong>What you end up with</strong></p><ul style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><li>The Mindhall server running all the time, on<span class="Apple-converted-space"> </span><code>127.0.0.1:8765</code></li><li>A private HTTPS address that ChatGPT and Claude connect to</li><li>Your tables page at that same address</li></ul><hr style="font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><h2 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">1. Install the server</h2><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash">cd ~
+# Connect ChatGPT, Claude and other AI apps
+
+This guide sets up the Mindhall server on your own machine so ChatGPT, Claude, Claude Code and other MCP apps share the same mind as your Hermes agents. It also gives you the tables page for reading and editing your mind in a browser.
+
+It is written for an Ubuntu server (such as AWS EC2) where Hermes already runs. Allow about 20 minutes.
+
+**What you end up with**
+
+- The Mindhall server running all the time, on `127.0.0.1:8765`
+- A private HTTPS address that ChatGPT and Claude connect to
+- Your tables page at that same address
+
+---
+
+## 1. Install the server
+
+```bash
+cd ~
 git clone https://github.com/jai-srinivas/mindhall.git mindhall-server
 cd mindhall-server
 python3 -m venv .venv
-.venv/bin/pip install "mcp&gt;=2,&lt;3"
-</code></pre><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">If the<span class="Apple-converted-space"> </span><code>venv</code><span class="Apple-converted-space"> </span>line fails with "ensurepip is not available", install the missing package, then repeat the last two lines:</p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash">sudo apt install -y python3.12-venv   # match your Python version: python3 --version
+.venv/bin/pip install "mcp>=2,<3"
+```
+
+If the `venv` line fails with "ensurepip is not available", install the missing package, then repeat the last two lines:
+
+```bash
+sudo apt install -y python3.12-venv   # match your Python version: python3 --version
 rm -rf .venv
-</code></pre><h2 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">2. Create your secret</h2><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The secret is the key to your mind. This writes a new one straight into a private file, so you never copy or paste it:</p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash">python3 -c 'import secrets; print("MINDHALL_MCP_SECRET=" + secrets.token_urlsafe(32))' &gt; ~/.mindhall-mcp.env
+```
+
+## 2. Create your secret
+
+The secret is the key to your mind. This writes a new one straight into a private file, so you never copy or paste it:
+
+```bash
+python3 -c 'import secrets; print("MINDHALL_MCP_SECRET=" + secrets.token_urlsafe(32))' > ~/.mindhall-mcp.env
 chmod 600 ~/.mindhall-mcp.env
-</code></pre><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">To see it later:<span class="Apple-converted-space"> </span><code>cat ~/.mindhall-mcp.env</code>. Your secret is everything after the<span class="Apple-converted-space"> </span><code>=</code>.</p><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Never post it, share it in a chat or show it on screen. Anyone with your address and secret can read and change your mind.</p><h2 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">3. Run it all the time</h2><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">This makes the server start on boot and restart if it ever stops. If your user isn't<span class="Apple-converted-space"> </span><code>ubuntu</code>, change the three places it appears.</p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash">sudo tee /etc/systemd/system/mindhall-mcp.service &gt; /dev/null &lt;&lt; 'EOF'
+```
+
+To see it later: `cat ~/.mindhall-mcp.env`. Your secret is everything after the `=`.
+
+Never post it, share it in a chat or show it on screen. Anyone with your address and secret can read and change your mind.
+
+## 3. Run it all the time
+
+This makes the server start on boot and restart if it ever stops. If your user isn't `ubuntu`, change the three places it appears.
+
+```bash
+sudo tee /etc/systemd/system/mindhall-mcp.service > /dev/null << 'EOF'
 [Unit]
 Description=Mindhall server
 After=network.target
@@ -25,22 +65,54 @@ WantedBy=multi-user.target
 EOF
 sudo systemctl daemon-reload
 sudo systemctl enable --now mindhall-mcp
-</code></pre><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><strong>Check it:</strong></p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash">sleep 6
+```
+
+**Check it:**
+
+```bash
+sleep 6
 systemctl is-active mindhall-mcp
 curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8765/wrong/mcp
-</code></pre><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">You want<span class="Apple-converted-space"> </span><code>active</code><span class="Apple-converted-space"> </span>and then<span class="Apple-converted-space"> </span><code>404</code>. The 404 is good: the server is answering, and refusing an address without your secret.</p><h2 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">4. Give it a secure address</h2><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">ChatGPT and Claude connect over the internet, so the server needs an HTTPS address. Pick one option.</p><h3 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Option A: quick tunnel (free, for trying it out)</h3><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">No domain or account needed, but<span class="Apple-converted-space"> </span><strong>the address changes every time the tunnel restarts</strong>, and you then have to update it in every connected app.</p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash"># Install cloudflared (on Intel/AMD servers use the amd64 file instead of arm64; check with: uname -m)
+```
+
+You want `active` and then `404`. The 404 is good: the server is answering, and refusing an address without your secret.
+
+## 4. Give it a secure address
+
+ChatGPT and Claude connect over the internet, so the server needs an HTTPS address. Pick one option.
+
+### Option A: quick tunnel (free, for trying it out)
+
+No domain or account needed, but **the address changes every time the tunnel restarts**, and you then have to update it in every connected app.
+
+```bash
+# Install cloudflared (on Intel/AMD servers use the amd64 file instead of arm64; check with: uname -m)
 curl -L -o cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-arm64.deb
 sudo dpkg -i cloudflared.deb
 
 # Start it in the background so it survives closing the terminal
-nohup cloudflared tunnel --url http://127.0.0.1:8765 &gt; ~/tunnel.log 2&gt;&amp;1 &amp;
+nohup cloudflared tunnel --url http://127.0.0.1:8765 > ~/tunnel.log 2>&1 &
 sleep 8
 grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' ~/tunnel.log | head -1
-</code></pre><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">The last line prints your address. Run it again any time you need to see it. To check whether the tunnel is still running:<span class="Apple-converted-space"> </span><code>pgrep -af "cloudflared tunnel --url"</code>.</p><h3 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Option B: your own domain (permanent, recommended)</h3><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">You need a domain whose DNS is managed by Cloudflare (a free account is enough). This example uses<span class="Apple-converted-space"> </span><code>mcp.example.com</code>.</p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash">cloudflared tunnel login                                   # opens a link: pick your domain
+```
+
+The last line prints your address. Run it again any time you need to see it. To check whether the tunnel is still running: `pgrep -af "cloudflared tunnel --url"`.
+
+### Option B: your own domain (permanent, recommended)
+
+You need a domain whose DNS is managed by Cloudflare (a free account is enough). This example uses `mcp.example.com`.
+
+```bash
+cloudflared tunnel login                                   # opens a link: pick your domain
 cloudflared tunnel create mindhall                         # prints a tunnel ID
 cloudflared tunnel route dns mindhall mcp.example.com
-</code></pre><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Create the tunnel's config, replacing<span class="Apple-converted-space"> </span><code>TUNNEL_ID</code><span class="Apple-converted-space"> </span>(twice) with the ID it printed:</p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash">sudo mkdir -p /etc/cloudflared
-sudo tee /etc/cloudflared/config.yml &gt; /dev/null &lt;&lt; 'EOF'
+```
+
+Create the tunnel's config, replacing `TUNNEL_ID` (twice) with the ID it printed:
+
+```bash
+sudo mkdir -p /etc/cloudflared
+sudo tee /etc/cloudflared/config.yml > /dev/null << 'EOF'
 tunnel: TUNNEL_ID
 credentials-file: /home/ubuntu/.cloudflared/TUNNEL_ID.json
 ingress:
@@ -50,13 +122,91 @@ ingress:
 EOF
 sudo cloudflared service install
 sudo systemctl restart cloudflared
-</code></pre><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Then tell the Mindhall server its permanent name, so it checks every request's Host and Origin headers:</p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash">echo 'MINDHALL_MCP_ALLOWED_HOSTS=mcp.example.com' &gt;&gt; ~/.mindhall-mcp.env
-sudo systemctl restart mindhall-mcp
-</code></pre><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">If you were using a quick tunnel, stop it:<span class="Apple-converted-space"> </span><code>pkill -f "cloudflared tunnel --url"</code>.</p><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><strong>Check the address from outside:</strong></p><pre style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code class="language-bash">curl -s -o /dev/null -w "%{http_code}\n" https://mcp.example.com/wrong/mcp
-</code></pre><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;"><code>404</code><span class="Apple-converted-space"> </span>means the address reaches your server.</p><h2 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">5. Your two addresses</h2><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Put your address and secret together like this:</p>
-What | Address
--- | --
-For AI apps | https://<your address>/<your secret>/mcp
-Your tables page | https://<your address>/<your secret>/ (note the slash at the end)
+```
 
-<h2 style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-style: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Privacy</h2><p style="caret-color: rgb(255, 255, 255); color: rgb(255, 255, 255); font-size: medium; font-style: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; white-space: normal; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; text-decoration: none;">Your mind is stored on your machine, in<span class="Apple-converted-space"> </span><code>~/.mindhall/mindhall.db</code>. When an AI reads it, what it reads becomes part of that conversation and is processed by that AI's provider, like anything else you tell it. The tables page loads nothing from other sites and never sends its address on.</p>
+Then tell the Mindhall server its permanent name, so it checks every request's Host and Origin headers:
+
+```bash
+echo 'MINDHALL_MCP_ALLOWED_HOSTS=mcp.example.com' >> ~/.mindhall-mcp.env
+sudo systemctl restart mindhall-mcp
+```
+
+If you were using a quick tunnel, stop it: `pkill -f "cloudflared tunnel --url"`.
+
+**Check the address from outside:**
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" https://mcp.example.com/wrong/mcp
+```
+
+`404` means the address reaches your server.
+
+## 5. Your two addresses
+
+Put your address and secret together like this:
+
+| What | Address |
+| --- | --- |
+| For AI apps | `https://<your address>/<your secret>/mcp` |
+| Your tables page | `https://<your address>/<your secret>/` (note the slash at the end) |
+
+## 6. Connect your AI apps
+
+### ChatGPT (web)
+
+Custom connectors depend on your ChatGPT plan and, on workspace plans, on your admin's settings.
+
+1. Open **Settings → Apps** (it may say **Plugins**). If you don't see a way to add your own server, look for **Developer mode** under the advanced settings and switch it on.
+2. Choose to add a **custom MCP server**.
+3. **Name:** Mindhall. **Server URL:** your address for AI apps. **Authentication:** No authentication.
+4. Tick the confirmation box and create it.
+5. In a new chat, turn on Mindhall from the tools menu and ask: "What's in my Mindhall?"
+
+### Claude (claude.ai and the desktop app)
+
+Custom connectors need a paid Claude plan.
+
+1. Open **Settings → Connectors** and choose **Add custom connector**.
+2. **Name:** Mindhall. **URL:** your address for AI apps.
+3. In a chat, turn on Mindhall and ask: "What's in my Mindhall?"
+
+### Claude Code
+
+```bash
+claude mcp add --transport http mindhall "https://<your address>/<your secret>/mcp"
+```
+
+Each app signs its own changes in the Change Log ("ChatGPT", "Claude", "Claude Code") automatically.
+
+## 7. Change your secret
+
+Do this if the secret was ever shown or shared, or simply now and then:
+
+```bash
+python3 -c 'import secrets; print("MINDHALL_MCP_SECRET=" + secrets.token_urlsafe(32))' > ~/.mindhall-mcp.env.new
+grep -v '^MINDHALL_MCP_SECRET=' ~/.mindhall-mcp.env >> ~/.mindhall-mcp.env.new   # keeps your other settings
+mv ~/.mindhall-mcp.env.new ~/.mindhall-mcp.env && chmod 600 ~/.mindhall-mcp.env
+sudo systemctl restart mindhall-mcp
+```
+
+The old address stops working immediately. Update it in every connected app and in your bookmark.
+
+## 8. Updating
+
+```bash
+cd ~/mindhall-server && git pull && sudo systemctl restart mindhall-mcp
+```
+
+## Troubleshooting
+
+| What you see | What it means | Fix |
+| --- | --- | --- |
+| `systemctl is-active` says `failed` | The server stopped while starting | `journalctl -u mindhall-mcp -n 20 --no-pager` shows why. "Set MINDHALL_MCP_SECRET" means the secret file is missing or empty: repeat step 2 |
+| `curl` prints `000` | Nothing is answering on that port | The server is still starting (wait a few seconds) or has stopped: see the line above |
+| `curl` prints `404` | It works | Use your secret in the address |
+| An app says the connection failed | Usually the address changed | Quick tunnels get a new address on every restart: run the `grep` line in step 4 and update the app |
+| The tables page says "Offline, retrying" | The page can't reach the server | Check the server and tunnel as above |
+
+## Privacy
+
+Your mind is stored on your machine, in `~/.mindhall/mindhall.db`. When an AI reads it, what it reads becomes part of that conversation and is processed by that AI's provider, like anything else you tell it. The tables page loads nothing from other sites and never sends its address on.
